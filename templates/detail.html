@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="detail-wrap">
+        <div class="detail-img">
+            {% if item.image %}
+                <img src="{{ url_for('uploaded_file', filename=item.image) }}" alt="{{ item.title }}">
+            {% else %}
+                <div class="placeholder">📦</div>
+            {% endif %}
+        </div>
+        <div class="detail-info">
+            <h1>{{ item.title }}</h1>
+            <div class="detail-price">¥{{ '%.2f'|format(item.price) }}</div>
+            <div class="detail-desc">{{ item.description or '（卖家没有填写描述）' }}</div>
+            <div class="meta-box">
+                <div>分类：<b>{{ item.category_name }}</b></div>
+                <div>卖家：<b>{{ item.seller_name }}</b></div>
+                <div>发布时间：<b>{{ item.created_at }}</b></div>
+                <div>状态：<b>{{ {'on_sale':'在售','sold':'已售出','off_shelf':'已下架'}[item.status] }}</b></div>
+            </div>
+            <div class="detail-actions">
+                {% if current_user %}
+                    <form method="post" action="{{ url_for('toggle_favorite', item_id=item.id) }}">
+                        <button type="submit" class="btn {{ 'btn-danger' if favorited else 'btn-outline' }}">
+                            {{ '❤ 已收藏' if favorited else '♡ 收藏' }}
+                        </button>
+                    </form>
+                    {% if current_user.id == item.seller_id or current_user.role == 'admin' %}
+                        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-outline">编辑</a>
+                        {% if item.status == 'on_sale' %}
+                            <form method="post" action="{{ url_for('change_status', item_id=item.id, status='sold') }}">
+                                <button type="submit" class="btn btn-primary">标记为已售出</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{{ url_for('change_status', item_id=item.id, status='on_sale') }}">
+                                <button type="submit" class="btn btn-primary">重新上架</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login', next=request.path) }}" class="btn btn-primary">登录后收藏</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

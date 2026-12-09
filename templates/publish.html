@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑商品' if item else '发布商品' }} - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card wide">
+        <h2>{{ '编辑商品' if item else '发布商品' }}</h2>
+        <form method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>商品标题</label>
+                <input type="text" name="title" value="{{ item.title if item }}" placeholder="例如：九成新《数据结构》教材" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>价格（元）</label>
+                <input type="number" name="price" step="0.01" min="0" value="{{ item.price if item }}" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+                <label>分类</label>
+                <select name="category_id" required>
+                    <option value="">请选择分类</option>
+                    {% for c in categories %}
+                        <option value="{{ c.id }}" {{ 'selected' if item and item.category_id == c.id }}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>详细描述</label>
+                <textarea name="description" placeholder="描述商品成色、使用情况、交易地点等">{{ item.description if item }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>商品图片</label>
+                <input type="file" name="image" accept="image/*">
+                <div class="form-hint">支持 png / jpg / jpeg / gif / webp，最大 5MB。{{ '不选择则保留原图。' if item and item.image }}</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">{{ '保存修改' if item else '发布' }}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

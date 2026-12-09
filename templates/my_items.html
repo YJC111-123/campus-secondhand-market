@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}我的发布 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-title">
+        <h2>我的发布</h2>
+        <a href="{{ url_for('publish') }}" class="btn btn-primary">＋ 发布新商品</a>
+    </div>
+
+    {% if items %}
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr><th>商品</th><th>分类</th><th>价格</th><th>状态</th><th>发布时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><a href="{{ url_for('item_detail', item_id=item.id) }}" style="font-weight:600">{{ item.title }}</a></td>
+                    <td>{{ item.category_name }}</td>
+                    <td>¥{{ '%.2f'|format(item.price) }}</td>
+                    <td>{{ {'on_sale':'在售','sold':'已售出','off_shelf':'已下架'}[item.status] }}</td>
+                    <td>{{ item.created_at }}</td>
+                    <td style="white-space:nowrap">
+                        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-outline btn-sm">编辑</a>
+                        {% if item.status == 'on_sale' %}
+                            <form method="post" action="{{ url_for('change_status', item_id=item.id, status='off_shelf') }}" style="display:inline">
+                                <button type="submit" class="btn btn-outline btn-sm">下架</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{{ url_for('change_status', item_id=item.id, status='on_sale') }}" style="display:inline">
+                                <button type="submit" class="btn btn-outline btn-sm">上架</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" style="display:inline" onsubmit="return confirm('确定删除该商品吗？')">
+                            <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty">
+        <div class="icon">📦</div>
+        <p>还没有发布任何商品</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

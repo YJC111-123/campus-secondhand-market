@@ -1,66 +1,80 @@
 {% extends "base.html" %}
+{% from "_macros.html" import item_image, status_text %}
 {% block title %}管理后台 - 校园二手交易平台{% endblock %}
 
 {% block content %}
 <div class="container">
-    <div class="section-title"><h2>管理后台</h2></div>
+    <div class="admin-head">
+        <div class="section-title" style="margin:26px 0 0">
+            <div><h2>管理后台</h2><p>平台数据与账号、商品管理</p></div>
+        </div>
+    </div>
 
     <div class="stats">
-        <div class="stat"><div class="num">{{ stats.users }}</div><div class="label">用户总数</div></div>
-        <div class="stat"><div class="num">{{ stats.items }}</div><div class="label">商品总数</div></div>
-        <div class="stat"><div class="num">{{ stats.on_sale }}</div><div class="label">在售商品</div></div>
-        <div class="stat"><div class="num">{{ stats.favorites }}</div><div class="label">收藏总数</div></div>
+        <div class="stat"><span class="stat-icon">👥</span><div><div class="num">{{ stats.users }}</div><div class="label">用户总数</div></div></div>
+        <div class="stat"><span class="stat-icon">📦</span><div><div class="num">{{ stats.items }}</div><div class="label">商品总数</div></div></div>
+        <div class="stat"><span class="stat-icon">🏷️</span><div><div class="num">{{ stats.on_sale }}</div><div class="label">在售商品</div></div></div>
+        <div class="stat"><span class="stat-icon">♡</span><div><div class="num">{{ stats.favorites }}</div><div class="label">收藏总数</div></div></div>
     </div>
 
-    <div class="section-title"><h2>用户管理</h2></div>
+    <div class="section-title admin-section"><h2>用户管理</h2><span class="result-count">{{ users|length }} 位用户</span></div>
     <div class="table-card">
-        <table>
-            <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead>
-            <tbody>
-                {% for u in users %}
-                <tr>
-                    <td>{{ u.id }}</td>
-                    <td>{{ u.username }}</td>
-                    <td>{{ u.nickname }}</td>
-                    <td>{{ '管理员' if u.role == 'admin' else '普通用户' }}</td>
-                    <td>{{ u.created_at }}</td>
-                    <td>
-                        {% if u.id != current_user.id %}
-                        <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" onsubmit="return confirm('删除该用户及其所有商品？')">
-                            <button type="submit" class="btn btn-danger btn-sm">删除</button>
-                        </form>
-                        {% else %}
-                        <span style="color:var(--text-light)">当前账号</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="muted">#{{ u.id }}</td>
+                        <td style="font-weight:600">{{ u.username }}</td>
+                        <td>{{ u.nickname }}</td>
+                        <td><span class="status {{ 'status-on_sale' if u.role == 'admin' else '' }}">{{ '管理员' if u.role == 'admin' else '普通用户' }}</span></td>
+                        <td class="muted">{{ u.created_at }}</td>
+                        <td>
+                            {% if u.id != current_user.id %}
+                            <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" onsubmit="return confirm('删除该用户及其所有商品？')">
+                                <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                            </form>
+                            {% else %}
+                            <span class="muted">当前账号</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="section-title"><h2>商品管理</h2></div>
+    <div class="section-title admin-section"><h2>商品管理</h2><span class="result-count">{{ items|length }} 件商品</span></div>
     <div class="table-card">
-        <table>
-            <thead><tr><th>ID</th><th>标题</th><th>分类</th><th>价格</th><th>卖家</th><th>状态</th><th>操作</th></tr></thead>
-            <tbody>
-                {% for i in items %}
-                <tr>
-                    <td>{{ i.id }}</td>
-                    <td><a href="{{ url_for('item_detail', item_id=i.id) }}" style="font-weight:600">{{ i.title }}</a></td>
-                    <td>{{ i.category_name }}</td>
-                    <td>¥{{ '%.2f'|format(i.price) }}</td>
-                    <td>{{ i.seller_name }}</td>
-                    <td>{{ {'on_sale':'在售','sold':'已售出','off_shelf':'已下架'}[i.status] }}</td>
-                    <td>
-                        <form method="post" action="{{ url_for('delete_item', item_id=i.id) }}" onsubmit="return confirm('确定删除该商品吗？')">
-                            <button type="submit" class="btn btn-danger btn-sm">删除</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>ID</th><th>商品</th><th>分类</th><th>价格</th><th>卖家</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                    {% for i in items %}
+                    <tr>
+                        <td class="muted">#{{ i.id }}</td>
+                        <td>
+                            <div class="cell-title">
+                                <span class="thumb">{{ item_image(i) }}</span>
+                                <a href="{{ url_for('item_detail', item_id=i.id) }}">{{ i.title }}</a>
+                            </div>
+                        </td>
+                        <td>{{ i.category_name }}</td>
+                        <td style="color:var(--price);font-weight:700">¥{{ '%.2f'|format(i.price) }}</td>
+                        <td>{{ i.seller_name }}</td>
+                        <td><span class="status status-{{ i.status }}">{{ status_text(i.status) }}</span></td>
+                        <td>
+                            <form method="post" action="{{ url_for('delete_item', item_id=i.id) }}" onsubmit="return confirm('确定删除该商品吗？')">
+                                <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

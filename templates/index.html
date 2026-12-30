@@ -1,14 +1,18 @@
 {% extends "base.html" %}
+{% from "_macros.html" import item_image %}
 {% block title %}校园二手交易平台{% endblock %}
 
 {% block content %}
 <section class="hero">
     <div class="container">
-        <h1>让闲置物品在校园流动起来</h1>
-        <p>发布、浏览、收藏，轻松完成校园二手交易</p>
+        <span class="hero-badge">🎓 校内自提 · 学生发布 · 免费交易</span>
+        <h1>让闲置物品在校园<span class="highlight">流动起来</span></h1>
+        <p>教材、数码、生活好物……同校同学当面交易，省钱又放心。</p>
+
         <form class="search-bar" method="get" action="{{ url_for('index') }}">
-            <input type="text" name="q" value="{{ keyword }}" placeholder="搜索商品标题或描述…">
-            <select name="category">
+            <input type="text" name="q" value="{{ keyword }}" placeholder="搜索商品标题或描述…"
+                   aria-label="搜索商品" autocomplete="off">
+            <select name="category" aria-label="商品分类">
                 <option value="0">全部分类</option>
                 {% for c in categories %}
                     <option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>
@@ -16,20 +20,30 @@
             </select>
             <button type="submit">搜索</button>
         </form>
+
+        <div class="hero-tips">
+            <span>教材图书</span><span>数码电子</span><span>生活用品</span><span>运动户外</span>
+        </div>
     </div>
 </section>
 
 <div class="container">
+    {% set icons = {1: '📚', 2: '💻', 3: '🛏️', 4: '🚴', 5: '🎒', 6: '📦'} %}
     <div class="categories">
-        <a href="{{ url_for('index') }}" class="cat-pill {{ 'active' if not category_id }}">全部</a>
+        <a href="{{ url_for('index') }}" class="cat-pill {{ 'active' if not category_id }}">全部商品</a>
         {% for c in categories %}
-            <a href="{{ url_for('index', category=c.id) }}" class="cat-pill {{ 'active' if category_id == c.id }}">{{ c.name }}</a>
+            <a href="{{ url_for('index', category=c.id) }}" class="cat-pill {{ 'active' if category_id == c.id }}">
+                <span class="category-icon">{{ icons.get(c.id, '📦') }}</span>{{ c.name }}
+            </a>
         {% endfor %}
     </div>
 
     <div class="section-title">
-        <h2>在售商品</h2>
-        <span>共 {{ total }} 件</span>
+        <div>
+            <h2>{% if keyword %}“{{ keyword }}” 的搜索结果{% else %}在售商品{% endif %}</h2>
+            <p>同校同学刚刚发布的好物，先看图再联系</p>
+        </div>
+        <span class="result-count">共 {{ total }} 件</span>
     </div>
 
     {% if items %}
@@ -37,18 +51,21 @@
         {% for item in items %}
         <a class="card" href="{{ url_for('item_detail', item_id=item.id) }}">
             <div class="card-img">
-                {% if item.image %}
-                    <img src="{{ url_for('uploaded_file', filename=item.image) }}" alt="{{ item.title }}">
-                {% else %}
-                    <div class="placeholder">📦</div>
-                {% endif %}
+                {{ item_image(item) }}
+                <span class="card-badge">{{ item.category_name }}</span>
             </div>
             <div class="card-body">
                 <div class="card-title">{{ item.title }}</div>
-                <div class="card-price">¥{{ '%.2f'|format(item.price) }}</div>
-                <div class="card-meta">
-                    <span class="badge">{{ item.category_name }}</span>
-                    <span>{{ item.seller_name }}</span>
+                <div class="card-desc">{{ item.description or '卖家暂时没有填写商品描述' }}</div>
+                <div class="card-price">
+                    ¥{{ '%.2f'|format(item.price) }}<small>校园自提</small>
+                </div>
+                <div class="card-foot">
+                    <span class="seller">
+                        <span class="seller-avatar">{{ (item.seller_name or '同')[0] }}</span>
+                        <span class="seller-name">{{ item.seller_name or '同校同学' }}</span>
+                    </span>
+                    <span class="card-time">{{ item.created_at[5:16] if item.created_at else '' }}</span>
                 </div>
             </div>
         </a>
@@ -56,27 +73,30 @@
     </div>
 
     {% if total_pages > 1 %}
-    <div class="pagination">
+    <nav class="pagination" aria-label="商品分页">
         {% if page > 1 %}
-            <a href="{{ url_for('index', page=page-1, q=keyword, category=category_id) }}">‹</a>
+            <a href="{{ url_for('index', page=page-1, q=keyword, category=category_id) }}" aria-label="上一页">‹</a>
         {% endif %}
         {% for p in range(1, total_pages + 1) %}
             {% if p == page %}
-                <span class="current">{{ p }}</span>
+                <span class="current" aria-current="page">{{ p }}</span>
             {% else %}
                 <a href="{{ url_for('index', page=p, q=keyword, category=category_id) }}">{{ p }}</a>
             {% endif %}
         {% endfor %}
         {% if page < total_pages %}
-            <a href="{{ url_for('index', page=page+1, q=keyword, category=category_id) }}">›</a>
+            <a href="{{ url_for('index', page=page+1, q=keyword, category=category_id) }}" aria-label="下一页">›</a>
         {% endif %}
-    </div>
+        <span class="result-count">第 {{ page }} / {{ total_pages }} 页</span>
+    </nav>
     {% endif %}
 
     {% else %}
     <div class="empty">
         <div class="icon">🔍</div>
-        <p>暂无相关商品，快去发布第一件吧！</p>
+        <h3>暂时没有找到相关商品</h3>
+        <p>换个关键词试试，或者成为第一个发布这件闲置的同学。</p>
+        <a href="{{ url_for('publish') }}" class="btn btn-primary">发布我的闲置</a>
     </div>
     {% endif %}
 </div>

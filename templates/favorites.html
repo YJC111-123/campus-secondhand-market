@@ -1,27 +1,35 @@
 {% extends "base.html" %}
+{% from "_macros.html" import item_image %}
 {% block title %}我的收藏 - 校园二手交易平台{% endblock %}
 
 {% block content %}
 <div class="container">
-    <div class="section-title"><h2>我的收藏</h2><span>共 {{ items|length }} 件</span></div>
+    <div class="section-title">
+        <div>
+            <h2>我的收藏</h2>
+            <p>心动的闲置都在这里</p>
+        </div>
+        <span class="result-count">共 {{ items|length }} 件</span>
+    </div>
 
     {% if items %}
     <div class="grid">
         {% for item in items %}
         <a class="card" href="{{ url_for('item_detail', item_id=item.id) }}">
             <div class="card-img">
-                {% if item.image %}
-                    <img src="{{ url_for('uploaded_file', filename=item.image) }}" alt="{{ item.title }}">
-                {% else %}
-                    <div class="placeholder">📦</div>
-                {% endif %}
+                {{ item_image(item) }}
+                <span class="card-badge">{{ item.category_name }}</span>
             </div>
             <div class="card-body">
                 <div class="card-title">{{ item.title }}</div>
+                <div class="card-desc">{{ item.description or '卖家暂时没有填写商品描述' }}</div>
                 <div class="card-price">¥{{ '%.2f'|format(item.price) }}</div>
-                <div class="card-meta">
-                    <span class="badge">{{ item.category_name }}</span>
-                    <span>{{ item.seller_name }}</span>
+                <div class="card-foot">
+                    <span class="seller">
+                        <span class="seller-avatar">{{ (item.seller_name or '同')[0] }}</span>
+                        <span class="seller-name">{{ item.seller_name or '同校同学' }}</span>
+                    </span>
+                    <span class="card-time">{{ item.created_at[5:16] if item.created_at else '' }}</span>
                 </div>
             </div>
         </a>
@@ -30,7 +38,9 @@
     {% else %}
     <div class="empty">
         <div class="icon">♡</div>
-        <p>还没有收藏任何商品</p>
+        <h3>还没有收藏任何商品</h3>
+        <p>逛逛集市，遇到喜欢的点一下收藏就能在这里找到。</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">去逛逛</a>
     </div>
     {% endif %}
 </div>

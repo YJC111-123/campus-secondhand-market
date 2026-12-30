@@ -14,7 +14,7 @@ from functools import wraps
 from datetime import datetime
 
 from flask import (Flask, render_template, request, redirect, url_for,
-                   session, flash, g, send_from_directory, abort)
+                   session, flash, g, send_from_directory, abort, jsonify)
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
@@ -420,6 +420,26 @@ def admin_delete_user(user_id):
 @app.route('/uploads/<path:filename>')
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_DIR, filename)
+
+
+# --------------------------------------------------------------------------
+# AI 智能导购助手（第 ② 档：能查询平台真实商品数据）
+# --------------------------------------------------------------------------
+@app.route('/api/chat', methods=['POST'])
+def api_chat():
+    """AJAX 聊天接口：接收用户消息，返回 AI 答复与命中的商品卡片。"""
+    data = request.get_json(silent=True) or {}
+    message = (data.get('message') or '').strip()[:500]
+    if not message:
+        return jsonify({'reply': '请输入你的问题～', 'products': [], 'error': None}), 400
+
+    try:
+        from ai_assistant import chat as ai_chat
+        result = ai_chat(message, user_id=session.get('user_id'))
+    except Exception as e:
+        return jsonify({'reply': '', 'products': [],
+                        'error': '助手初始化失败：%s' % type(e).__name__}), 500
+    return jsonify(result)
 
 
 @app.errorhandler(403)

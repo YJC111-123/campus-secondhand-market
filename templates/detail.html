@@ -1,31 +1,48 @@
 {% extends "base.html" %}
+{% from "_macros.html" import item_image %}
 {% block title %}{{ item.title }} - 校园二手交易平台{% endblock %}
 
 {% block content %}
 <div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}">首页</a><span>/</span>
+        <a href="{{ url_for('index', category=item.category_id) }}">{{ item.category_name }}</a><span>/</span>
+        <b>{{ item.title }}</b>
+    </nav>
+
     <div class="detail-wrap">
-        <div class="detail-img">
-            {% if item.image %}
-                <img src="{{ url_for('uploaded_file', filename=item.image) }}" alt="{{ item.title }}">
-            {% else %}
-                <div class="placeholder">📦</div>
-            {% endif %}
+        <div class="detail-media">
+            <div class="detail-img">{{ item_image(item) }}</div>
+            <div class="img-note">图片由卖家提供，建议当面验货后再交易</div>
         </div>
+
         <div class="detail-info">
             <h1>{{ item.title }}</h1>
-            <div class="detail-price">¥{{ '%.2f'|format(item.price) }}</div>
-            <div class="detail-desc">{{ item.description or '（卖家没有填写描述）' }}</div>
-            <div class="meta-box">
-                <div>分类：<b>{{ item.category_name }}</b></div>
-                <div>卖家：<b>{{ item.seller_name }}</b></div>
-                <div>发布时间：<b>{{ item.created_at }}</b></div>
-                <div>状态：<b>{{ {'on_sale':'在售','sold':'已售出','off_shelf':'已下架'}[item.status] }}</b></div>
+
+            <div class="detail-tags">
+                <span class="tag">{{ item.category_name }}</span>
+                <span class="tag soft">{{ {'on_sale':'在售','sold':'已售出','off_shelf':'已下架'}[item.status] }}</span>
             </div>
+
+            <div class="detail-price">
+                <span class="amount">¥{{ '%.2f'|format(item.price) }}</span>
+                <span class="unit">卖家报价</span>
+            </div>
+
+            <div class="meta-box">
+                <div class="meta-grid">
+                    <div><span>卖家</span><b>{{ item.seller_name }}</b></div>
+                    <div><span>分类</span><b>{{ item.category_name }}</b></div>
+                    <div><span>发布时间</span><b>{{ item.created_at }}</b></div>
+                    <div><span>交易状态</span><b>{{ {'on_sale':'在售','sold':'已售出','off_shelf':'已下架'}[item.status] }}</b></div>
+                </div>
+            </div>
+
             <div class="detail-actions">
                 {% if current_user %}
                     <form method="post" action="{{ url_for('toggle_favorite', item_id=item.id) }}">
                         <button type="submit" class="btn {{ 'btn-danger' if favorited else 'btn-outline' }}">
-                            {{ '❤ 已收藏' if favorited else '♡ 收藏' }}
+                            {{ '❤ 已收藏' if favorited else '♡ 收藏这件' }}
                         </button>
                     </form>
                     {% if current_user.id == item.seller_id or current_user.role == 'admin' %}
@@ -44,7 +61,14 @@
                     <a href="{{ url_for('login', next=request.path) }}" class="btn btn-primary">登录后收藏</a>
                 {% endif %}
             </div>
+
+            <div class="safety-tip">🌿 校园交易小贴士：优先选择宿舍楼下、图书馆等公共场所当面验货。</div>
         </div>
     </div>
+
+    <section class="detail-section">
+        <h3>商品描述</h3>
+        <div class="detail-desc">{{ item.description or '（卖家没有填写描述）' }}</div>
+    </section>
 </div>
 {% endblock %}

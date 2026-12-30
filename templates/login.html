@@ -3,21 +3,35 @@
 
 {% block content %}
 <div class="container">
-    <div class="form-card">
-        <h2>欢迎回来</h2>
-        <form method="post">
-            <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
-            <div class="form-group">
-                <label>用户名</label>
-                <input type="text" name="username" placeholder="请输入用户名" required autofocus>
-            </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" name="password" placeholder="请输入密码" required>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">登录</button>
-        </form>
-        <div class="form-footer">还没有账号？<a href="{{ url_for('register') }}">立即注册</a></div>
+    <div class="auth-layout">
+        <div class="auth-intro">
+            <span class="hero-badge">🎓 欢迎回来</span>
+            <h2>好东西，值得被<br>下一位同学带走</h2>
+            <p>登录后即可发布闲置、收藏心仪商品，与同校同学当面交易。</p>
+            <ul>
+                <li>免费发布，图片清晰更容易成交</li>
+                <li>收藏喜欢的商品，随时回来看</li>
+                <li>个人信息仅用于校内交易联系</li>
+            </ul>
+        </div>
+
+        <div class="form-card">
+            <h2>账号登录</h2>
+            <p class="form-subtitle">输入用户名和密码继续</p>
+            <form method="post">
+                <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" name="username" placeholder="请输入用户名" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">登录</button>
+            </form>
+            <div class="form-footer">还没有账号？<a href="{{ url_for('register') }}">立即注册</a></div>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -1,0 +1,21 @@
+{# 统一商品图片：有数据展示原图；无数据或加载失败展示统一占位图 #}
+{% macro item_image(item, cls='') %}
+{% set fallback = url_for('static', filename='img/placeholder.svg') %}
+{% if item.image and item.image|trim %}
+    <img class="{{ cls }}"
+         src="{{ url_for('uploaded_file', filename=item.image) }}"
+         alt="{{ item.title }}"
+         loading="lazy" decoding="async"
+         onerror="this.onerror=null;this.src='{{ fallback }}';">
+{% else %}
+    <img class="{{ cls }}"
+         src="{{ fallback }}"
+         alt="{{ item.title }} · 暂无图片"
+         loading="lazy" decoding="async">
+{% endif %}
+{% endmacro %}
+
+{# 状态文字，保持与原有状态值一致 #}
+{% macro status_text(status) %}
+{{ {'on_sale': '在售', 'sold': '已售出', 'off_shelf': '已下架'}.get(status, status) }}
+{% endmacro %}

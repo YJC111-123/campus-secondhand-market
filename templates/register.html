@@ -3,28 +3,42 @@
 
 {% block content %}
 <div class="container">
-    <div class="form-card">
-        <h2>创建账号</h2>
-        <form method="post">
-            <div class="form-group">
-                <label>用户名</label>
-                <input type="text" name="username" placeholder="3-20 位，用于登录" required autofocus>
-            </div>
-            <div class="form-group">
-                <label>昵称</label>
-                <input type="text" name="nickname" placeholder="展示给其他用户的名字" required>
-            </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" name="password" placeholder="至少 6 位" required>
-            </div>
-            <div class="form-group">
-                <label>确认密码</label>
-                <input type="password" name="password2" placeholder="再次输入密码" required>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">注册</button>
-        </form>
-        <div class="form-footer">已有账号？<a href="{{ url_for('login') }}">去登录</a></div>
+    <div class="auth-layout">
+        <div class="auth-intro">
+            <span class="hero-badge">🌱 加入校园集市</span>
+            <h2>一件闲置，<br>就是另一个人的惊喜</h2>
+            <p>用校园账号免费发布，让教材、数码和生活好物在同学之间继续发光。</p>
+            <ul>
+                <li>发布商品不收取任何费用</li>
+                <li>支持图片上传，展示真实成色</li>
+                <li>同校面交，沟通更方便</li>
+            </ul>
+        </div>
+
+        <div class="form-card">
+            <h2>创建账号</h2>
+            <p class="form-subtitle">填写基本信息，一分钟完成注册</p>
+            <form method="post">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" name="username" placeholder="3-20 位，用于登录" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" name="nickname" placeholder="展示给其他用户的名字" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" placeholder="至少 6 位" required>
+                </div>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <input type="password" name="password2" placeholder="再次输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">注册</button>
+            </form>
+            <div class="form-footer">已有账号？<a href="{{ url_for('login') }}">去登录</a></div>
+        </div>
     </div>
 </div>
 {% endblock %}

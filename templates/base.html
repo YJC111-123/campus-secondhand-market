@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="校园二手交易平台，让闲置物品在校园流动起来。">
     <title>{% block title %}校园二手交易平台{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <nav class="navbar">
         <div class="container">
-            <a href="{{ url_for('index') }}" class="logo"><span class="dot"></span>校园二手</a>
-            <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-mark">⇄</span>校园二手
+            </a>
+
+            <div class="nav-links" id="nav-links">
                 <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">首页</a>
                 {% if current_user %}
                     <a href="{{ url_for('publish') }}" class="{{ 'active' if request.endpoint == 'publish' }}">发布商品</a>
@@ -21,15 +25,20 @@
                     {% endif %}
                 {% endif %}
             </div>
+
             <div class="nav-right">
                 {% if current_user %}
                     <span class="nav-user">你好，<b>{{ current_user.nickname }}</b></span>
+                    <span class="nav-avatar">{{ (current_user.nickname or current_user.username)[0] }}</span>
                     <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">退出</a>
                 {% else %}
                     <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">登录</a>
                     <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">注册</a>
                 {% endif %}
             </div>
+
+            <button class="nav-toggle" type="button" data-nav-toggle
+                    aria-label="展开导航菜单" aria-expanded="false">☰</button>
         </div>
     </nav>
 
@@ -45,8 +54,60 @@
 
     <footer class="footer">
         <div class="container">
-            校园二手交易平台 · B/S 体系软件设计课程实验（Flask + SQLite）
+            <div class="footer-inner">
+                <div>
+                    <div class="footer-brand"><span class="logo-mark">⇄</span>校园二手</div>
+                    <div class="footer-note">B/S 体系软件设计课程实验 · Flask + SQLite</div>
+                </div>
+                <div class="footer-links">
+                    <a href="{{ url_for('index') }}">逛逛集市</a>
+                    <a href="{{ url_for('publish') }}">发布闲置</a>
+                    <a href="{{ url_for('register') }}">注册账号</a>
+                </div>
+            </div>
         </div>
     </footer>
+
+    <!-- AI 智能导购助手 -->
+    <button class="chat-fab" type="button" id="chat-fab" aria-label="打开智能助手" aria-expanded="false">
+        <span class="chat-fab-icon">✦</span>
+        <span class="chat-fab-label">智能助手</span>
+    </button>
+
+    <section class="chat-panel" id="chat-panel" aria-label="智能导购助手" aria-hidden="true">
+        <header class="chat-head">
+            <div class="chat-head-info">
+                <span class="chat-avatar">✦</span>
+                <div>
+                    <div class="chat-title">校园导购小二</div>
+                    <div class="chat-status"><i></i>在线 · 可查实时商品</div>
+                </div>
+            </div>
+            <button class="chat-close" type="button" id="chat-close" aria-label="关闭助手">×</button>
+        </header>
+
+        <div class="chat-body" id="chat-body" role="log" aria-live="polite">
+            <div class="chat-msg bot">
+                <div class="chat-bubble">
+                    同学你好！我是校园导购小二 ✦<br>
+                    我可以帮你<b>找闲置、按预算推荐、查分类</b>，商品信息都是平台实时数据。<br>
+                    试试这样问我：
+                </div>
+                <div class="chat-quick">
+                    <button type="button" data-q="帮我找50元以内的数码产品">50元内数码</button>
+                    <button type="button" data-q="有什么教材可以买？">找教材</button>
+                    <button type="button" data-q="平台上有哪些分类？">看分类</button>
+                </div>
+            </div>
+        </div>
+
+        <form class="chat-input-wrap" id="chat-form">
+            <input type="text" id="chat-input" autocomplete="off" maxlength="200"
+                   placeholder="说下你想找什么…" aria-label="输入消息">
+            <button type="submit" id="chat-send" aria-label="发送">➤</button>
+        </form>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </body>
 </html>

@@ -102,6 +102,16 @@ DeepSeek API + 工具定义（function calling）
 2. 给 `/api/chat` 加登录校验与 IP/用户级限流（如 Flask-Limiter）。
 3. 生产环境用 Waitress / Gunicorn 替代 Flask 开发服务器。
 
+## 团队分工与词频统计
+
+- 分工与词频统计文档：[docs/团队分工与词频统计.md](docs/团队分工与词频统计.md)
+- 词频统计脚本：[tools/word_freq.py](tools/word_freq.py)（仅标准库，运行 `py -3 tools/word_freq.py` 可复现）
+
+| 成员 | 分工 |
+| --- | --- |
+| 徐陈行 | 需求分析、系统设计、后端开发（Flask 路由、数据库、权限控制） |
+| 应捷超 | 前端页面与样式、AI 智能导购助手、功能测试与文档 |
+
 ## 依赖
 
 ```
